@@ -6,6 +6,7 @@ import About from "@/components/About";
 import Speakers from "@/components/Speakers";
 import Highlights from "@/components/Highlights";
 import Sponsors from "@/components/Sponsors";
+import VideoSection from "@/components/VideoSection";
 import Faq from "@/components/Faq";
 import Cta from "@/components/Cta";
 import Footer from "@/components/Footer";
@@ -39,6 +40,7 @@ export default function Home() {
       <Speakers />
       <Highlights />
       <Sponsors />
+      <VideoSection />
       <Faq />
       <Cta />
       <Footer />
