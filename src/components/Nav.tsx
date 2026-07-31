@@ -15,7 +15,7 @@ export default function Nav() {
     { name: "Home", href: "/" },
     { name: "About", href: "#about" },
     { name: "Schedule", href: "#schedule" },
-    { name: "Register", href: "#register" },
+    { name: "Register", href: "/register" },
   ];
 
   return (
@@ -27,14 +27,14 @@ export default function Nav() {
             <Link
               key={link.name}
               href={link.href}
-              className="text-white hover:text-[#00cdae] transition-colors drop-shadow"
+              className="text-white hover:text-[#00cdae] transition-colors drop-shadow cursor-pointer"
             >
               {link.name}
             </Link>
           ))}
           <Link
-            href="#register"
-            className="px-6 py-2 bg-[#ff008a] text-white font-semibold rounded-full hover:bg-pink-600 transition-colors shadow-md hover:scale-105 transform duration-200"
+            href="/register"
+            className="px-6 py-2 bg-[#ff008a] text-white font-semibold rounded-full hover:bg-pink-600 transition-colors shadow-md hover:scale-105 transform duration-200 cursor-pointer"
           >
             Join Now
           </Link>
@@ -64,8 +64,8 @@ export default function Nav() {
             </Link>
           ))}
           <Link
-            href="#register"
-            className="px-8 py-3 bg-[#ff008a] text-white text-xl font-bold rounded-full mt-4 shadow-lg active:scale-95 transition-transform"
+            href="/register"
+            className="px-8 py-3 bg-[#ff008a] text-white text-xl font-bold rounded-full mt-4 shadow-lg active:scale-95 transition-transform cursor-pointer"
             onClick={toggleMenu}
           >
             Join Now

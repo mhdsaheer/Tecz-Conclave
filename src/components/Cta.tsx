@@ -9,7 +9,7 @@ export default function Cta() {
     <section id="register" className="w-full relative bg-gradient-to-b from-[#faf8f5] via-white to-white overflow-hidden py-20 sm:py-24 md:py-32 px-6 flex flex-col items-center justify-center text-center min-h-[460px]">
       
       {/* Background Tech Grid Texture smoothly fading toward footer */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:36px_36px] pointer-events-none [mask-image:linear-gradient(to_bottom,black_3%,transparent_27%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:36px_36px] pointer-events-none [mask-image:linear-gradient(to_bottom,black_40%,transparent_100%)]" />
       
       {/* Left Decorative Arc Ring */}
       <div className="absolute left-0 top-1/2 -translate-y-1/2 pointer-events-none select-none z-0 w-[280px] sm:w-[380px] md:w-[480px] aspect-square">
@@ -62,22 +62,6 @@ export default function Cta() {
       {/* Content Box */}
       <div className="relative z-10 flex flex-col items-center max-w-3xl mx-auto">
         <AOS animation="fade-up">
-        {/* Top Pill / Badge */}
-        {/* <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#f4efff] border border-[#e2d5ff] text-[#7c3aed] text-xs sm:text-sm font-medium mb-6 shadow-xs">
-          <svg
-            className="w-4 h-4 text-[#7c3aed] flex-shrink-0"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <circle cx="12" cy="12" r="8" />
-            <circle cx="12" cy="12" r="3" fill="currentColor" />
-          </svg>
-          <span>Dataty best: SaaS analytics</span>
-        </div> */}
 
         {/* Main Headline */}
         <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-[4.5rem] font-medium tracking-[-0.04em] text-[#0f172a] leading-[1.06] mb-5 font-sans">
