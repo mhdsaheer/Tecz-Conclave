@@ -1,8 +1,9 @@
 import Image from "next/image";
+import AOS from "@/components/Aos";
 
 export default function Hero() {
   return (
-    <section id="hero" className="relative min-h-screen overflow-hidden flex items-center justify-center pt-20 pb-10">
+    <section id="hero" className="relative min-h-screen overflow-hidden flex items-center justify-center pt-20 pb-10 bg-[#0f0a1a]">
       {/* Background Image */}
       <div className="absolute inset-0 z-0">
         <Image
@@ -56,16 +57,18 @@ export default function Hero() {
       <div className="relative z-10 flex flex-col items-center justify-center text-center px-4 max-w-5xl mx-auto w-full">
         
         {/* Massive Central Logo */}
-        <div className="relative w-full max-w-[280px] sm:max-w-[450px] md:max-w-[600px] lg:max-w-[500px] drop-shadow-2xl transform transition-transform duration-700 hover:scale-[1.02]">
-          <Image
-            src="/images/tecz-logo-white-colour.png"
-            alt="tecZ Logo - Technology Education Conclave"
-            width={1200}
-            height={600}
-            priority
-            className="w-full h-auto object-contain"
-          />
-        </div>
+        <AOS animation="zoom-in" duration={900}>
+          <div className="relative w-full max-w-[280px] sm:max-w-[450px] md:max-w-[600px] lg:max-w-[500px] drop-shadow-2xl transform transition-transform duration-700 hover:scale-[1.02]">
+            <Image
+              src="/images/tecz-logo-white-colour.png"
+              alt="tecZ Logo - Technology Education Conclave"
+              width={1200}
+              height={600}
+              priority
+              className="w-full h-auto object-contain"
+            />
+          </div>
+        </AOS>
       </div>
     </section>
   );

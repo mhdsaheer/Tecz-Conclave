@@ -1,4 +1,5 @@
 import Image from "next/image";
+import AOS from "@/components/Aos";
 
 export default function Speakers() {
   const speakers = [
@@ -38,43 +39,46 @@ export default function Speakers() {
           
           {/* Left: Text Content */}
           <div className="lg:col-span-4 flex flex-col justify-center text-white">
-            <div className="mb-6 ml-auto">
-              <Image
-                src="/images/star-outline.png"
-                alt="Decorative Star"
-                width={80}
-                height={80}
-                className="object-contain"
-              />
-            </div>
-            
-            <h2 className="font-nicky text-4xl sm:text-5xl lg:text-[3rem] font-extrabold italic uppercase leading-[1.1] mb-6 tracking-wide drop-shadow-md">
-              Meet The Voices<br />
-              Shaping You
-            </h2>
-            
-            <p className="font-sans text-xl sm:text-2xl lg:text-3xl font-medium tracking-wide drop-shadow-sm">
-              Catch the <span className="italic font-light">Discussion</span>
-            </p>
+            <AOS animation="fade-right">
+              <div className="mb-6 ml-auto">
+                <Image
+                  src="/images/star-outline.png"
+                  alt="Decorative Star"
+                  width={80}
+                  height={80}
+                  className="object-contain"
+                />
+              </div>
+              
+              <h2 className="font-nicky text-4xl sm:text-5xl lg:text-[3rem] font-extrabold italic uppercase leading-[1.1] mb-6 tracking-wide drop-shadow-md">
+                Meet The Voices<br />
+                Shaping You
+              </h2>
+              
+              <p className="font-sans text-xl sm:text-2xl lg:text-3xl font-medium tracking-wide drop-shadow-sm">
+                Catch the <span className="italic font-light">Discussion</span>
+              </p>
+            </AOS>
           </div>
 
           {/* Right: Speaker Cards */}
           <div className="lg:col-span-8">
             {/* Scrollable container on mobile, grid on desktop */}
             <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-8 lg:pb-0 lg:grid lg:grid-cols-4 lg:gap-4 no-scrollbar">
-              {speakers.map((speaker) => (
-                <div 
-                  key={speaker.id} 
-                  className="snap-center shrink-0 w-[200px] lg:w-auto relative drop-shadow-2xl transition-transform duration-500 hover:-translate-y-2"
-                >
-                  <Image
-                    src={speaker.src}
-                    alt={speaker.alt}
-                    width={187}
-                    height={394}
-                    className="w-full h-auto object-contain"
-                  />
-                </div>
+              {speakers.map((speaker, index) => (
+                <AOS key={speaker.id} animation="fade-up" delay={index * 100}>
+                  <div 
+                    className="snap-center shrink-0 w-[200px] lg:w-auto relative drop-shadow-2xl transition-transform duration-500 hover:-translate-y-2"
+                  >
+                    <Image
+                      src={speaker.src}
+                      alt={speaker.alt}
+                      width={187}
+                      height={394}
+                      className="w-full h-auto object-contain"
+                    />
+                  </div>
+                </AOS>
               ))}
             </div>
           </div>

@@ -2,10 +2,14 @@
 
 import React from "react";
 import Link from "next/link";
+import AOS from "@/components/Aos";
 
 export default function Cta() {
   return (
     <section id="register" className="w-full relative bg-gradient-to-b from-[#faf8f5] via-white to-white overflow-hidden py-20 sm:py-24 md:py-32 px-6 flex flex-col items-center justify-center text-center min-h-[460px]">
+      
+      {/* Background Tech Grid Texture smoothly fading toward footer */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:36px_36px] pointer-events-none [mask-image:linear-gradient(to_bottom,black_3%,transparent_27%)]" />
       
       {/* Left Decorative Arc Ring */}
       <div className="absolute left-0 top-1/2 -translate-y-1/2 pointer-events-none select-none z-0 w-[280px] sm:w-[380px] md:w-[480px] aspect-square">
@@ -57,6 +61,7 @@ export default function Cta() {
 
       {/* Content Box */}
       <div className="relative z-10 flex flex-col items-center max-w-3xl mx-auto">
+        <AOS animation="fade-up">
         {/* Top Pill / Badge */}
         {/* <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#f4efff] border border-[#e2d5ff] text-[#7c3aed] text-xs sm:text-sm font-medium mb-6 shadow-xs">
           <svg
@@ -92,6 +97,7 @@ export default function Cta() {
         >
           Register Now
         </Link>
+        </AOS>
       </div>
 
     </section>
