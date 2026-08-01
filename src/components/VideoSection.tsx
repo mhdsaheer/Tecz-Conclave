@@ -9,8 +9,8 @@ export default function VideoSection() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
 
-  // Sample Tech Event Trailer Video URL
-  const videoSrc = "https://assets.mixkit.co/videos/preview/mixkit-software-developer-working-on-code-42898-large.mp4";
+  // Tech Event Trailer Video URL
+  const videoSrc = "/images/tec.mp4";
 
   return (
     <section id="video" className="relative py-20 lg:py-28 bg-gradient-to-b from-[#f8f5ff] via-[#faf7ff] to-[#f8f5ff] text-gray-900 overflow-hidden">
