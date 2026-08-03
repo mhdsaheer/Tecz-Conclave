@@ -9,7 +9,7 @@ export default function Cta() {
     <section id="register" className="w-full relative bg-gradient-to-b from-[#faf8f5] via-white to-white overflow-hidden py-20 sm:py-24 md:py-32 px-6 flex flex-col items-center justify-center text-center min-h-[460px]">
       
       {/* Background Tech Grid Texture smoothly fading toward footer */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:36px_36px] pointer-events-none [mask-image:linear-gradient(to_bottom,black_40%,transparent_100%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:36px_36px] pointer-events-none [mask-image:linear-gradient(to_bottom,black_0%,transparent_26%)]" />
       
       {/* Left Decorative Arc Ring */}
       <div className="absolute left-0 top-1/2 -translate-y-1/2 pointer-events-none select-none z-0 w-[280px] sm:w-[380px] md:w-[480px] aspect-square">

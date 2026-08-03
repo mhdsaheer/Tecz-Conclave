@@ -10,6 +10,9 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "tecZ | Technology Education Conclave",
   description: "Technology Education Conclave by technodot Academy of R&D&I",
+  icons: {
+    icon: "/images/favicon.png",
+  },
 };
 
 export default function RootLayout({
@@ -20,6 +23,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} antialiased scroll-smooth`}>
       <head>
+        <link rel="icon" href="/images/favicon.png" type="image/png" />
         <link
           href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800,500,700,400,900&display=swap"
           rel="stylesheet"

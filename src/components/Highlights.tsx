@@ -25,7 +25,7 @@ export default function Highlights() {
   ];
 
   return (
-    <section className="relative py-20 lg:py-28 bg-gradient-to-b from-[#7c3aed] from-20% to-[#fff] text-gray-900 overflow-hidden">
+    <section id="highlights" className="relative py-20 lg:py-28 bg-gradient-to-b from-[#7c3aed] from-20% to-[#fff] text-gray-900 overflow-hidden">
       
       {/* Decorative Star Shapes matching TecZ design */}
       <div className="absolute top-10 right-10 opacity-90 pointer-events-none hidden md:block">
