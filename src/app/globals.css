@@ -1,41 +1,366 @@
 @import "tailwindcss";
 
-:root {
-  --background: #fcfcfc;
-  --foreground: #171717;
-}
+/* ═══════════════════════════════════════════════════════════════════════════
+   TecZ — Technology Education Conclave
+   Design tokens derived from the campaign deck (technodot_campaign_presentation).
 
-/* Dark initial paint — matches the hero so no white flash */
-html {
-  scroll-behavior: smooth;
-  background: #0f0a1a;
-}
+   The identity is flat, saturated colour blocked against ink and paper — no
+   glass, and no ambient gradients but one: the countdown's `deep-field`, which
+   follows the campaign poster's indigo-to-violet sweep. Colour carries
+   hierarchy; type carries voice.
+   ═══════════════════════════════════════════════════════════════════════════ */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: "Nicky Sans", var(--font-inter), sans-serif;
-  --font-cabinet: "Cabinet Grotesk", sans-serif;
-  
-  --animate-spin-slow: spin 12s linear infinite;
-  --animate-float: float 6s ease-in-out infinite;
+@theme {
+  /* ── Palette, straight off the deck's swatch page ──────────────────────── */
+  --color-purple: #7e139f; /* signature field — the deck's dominant ground */
+  --color-violet: #b719df; /* lifted purple, for depth against --purple    */
+  --color-magenta: #ff008a; /* primary accent + every principal CTA         */
+  --color-orange: #fe6800; /* secondary accent, the connective ribbon      */
+  --color-red: #f92323;
+  --color-yellow: #fed73b;
+  --color-lime: #bad917;
+  --color-green: #04b11c;
+  --color-teal: #00cdae;
+  --color-periwinkle: #9994fc;
+  --color-indigo: #251075; /* deep end of the countdown's poster sweep       */
 
-  @keyframes float {
-    0%, 100% {
-      transform: translateY(0);
+  /* ── Ground ───────────────────────────────────────────────────────────── */
+  --color-ink: #0a0510; /* near-black, faintly purple so it sits in-family */
+  --color-ink-soft: #1a0f26;
+  --color-paper: #f4f1ec; /* warm bone — editorial sections                 */
+  --color-paper-pure: #ffffff;
+
+  /* ── Text on each ground ──────────────────────────────────────────────── */
+  --color-on-ink: #ffffff;
+  --color-on-ink-dim: #c9bcd6;
+  --color-on-paper: #16101c;
+  --color-on-paper-dim: #5c5266;
+
+  /* ── Type roles (set by next/font in fonts.ts) ─────────────────────────── */
+  --font-display: var(--font-display-src), sans-serif;
+  --font-text: var(--font-text-src), sans-serif;
+
+  /* ── Fluid display scale ───────────────────────────────────────────────
+     Each step interpolates between a 360px phone and a 1440px desktop, so
+     headlines hold their proportion instead of stepping at breakpoints.      */
+  --text-mega: clamp(3rem, 1rem + 9vw, 8.5rem);
+  --text-mega--line-height: 0.82;
+  --text-mega--letter-spacing: -0.045em;
+
+  --text-giant: clamp(2.5rem, 1.1rem + 6.4vw, 6rem);
+  --text-giant--line-height: 0.88;
+  --text-giant--letter-spacing: -0.035em;
+
+  --text-huge: clamp(2.25rem, 1.2rem + 4.6vw, 4.75rem);
+  --text-huge--line-height: 0.95;
+  --text-huge--letter-spacing: -0.03em;
+
+  --text-loud: clamp(1.75rem, 1.1rem + 2.6vw, 3rem);
+  --text-loud--line-height: 1.05;
+  --text-loud--letter-spacing: -0.02em;
+
+  --text-lead: clamp(1.0625rem, 0.95rem + 0.6vw, 1.375rem);
+  --text-lead--line-height: 1.55;
+
+  /* ── Motion ────────────────────────────────────────────────────────────── */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+
+  --animate-drift: drift 9s ease-in-out infinite;
+  --animate-spin-slow: spin 26s linear infinite;
+  --animate-spin-slower: spin 44s linear infinite reverse;
+  --animate-pulse-ring: pulse-ring 2.8s var(--ease-out-expo) infinite;
+
+  @keyframes drift {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) rotate(0deg);
     }
     50% {
-      transform: translateY(-20px);
+      transform: translate3d(0, -1.6rem, 0) rotate(3deg);
+    }
+  }
+
+  @keyframes pulse-ring {
+    0% {
+      transform: scale(0.85);
+      opacity: 0.7;
+    }
+    70%,
+    100% {
+      transform: scale(1.9);
+      opacity: 0;
     }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
+/* The tickers' travel.
+
+   This cannot live in @theme. Tailwind treats keyframes declared there as part
+   of the theme and only emits the ones an --animate-* variable refers to, so
+   `drift` and `pulse-ring` survive and this one was being dropped from the
+   build entirely — Marquee names it from an inline style, which the compiler
+   never sees. The animation resolved to nothing and the strips sat still.
+
+   An --animate-marquee-x variable would fix the tree-shaking but not the need:
+   every ticker sets its own duration, so the animation has to be written per
+   instance rather than baked into a utility. Plain CSS out here is emitted
+   verbatim, the same way the hero's keyframes below are. */
+@keyframes marquee-x {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
-/* Hide scrollbar for horizontal scroll containers */
-.no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+/* ─────────────────────────────────────────────────────────────────────────
+   Base
+   ───────────────────────────────────────────────────────────────────────── */
 
+html {
+  scroll-behavior: smooth;
+  /* Over-wide, rotated strips are intentional; clipping here stops them from
+     creating a horizontal scrollbar for the whole document. `clip` rather than
+     `hidden`, which would turn the root into a scroll container and break
+     position: sticky further down the page. */
+  overflow-x: clip;
+  /* The page opens on the purple hero — paint it before hydration so there
+     is no white flash on first load. */
+  background: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-on-paper);
+  font-family: var(--font-text);
+  font-synthesis-weight: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/* The header is fixed, so an anchor jump would otherwise park the target's
+   heading underneath it. Every section that can be linked to reserves the
+   header's height plus a little air. */
+:target,
+section[id],
+main[id] {
+  scroll-margin-top: 6.5rem;
+}
+
+::selection {
+  background: var(--color-magenta);
+  color: #fff;
+}
+
+/* One focus ring for the whole site, legible on ink and on paper alike. */
+:focus-visible {
+  outline: 3px solid var(--color-magenta);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Utilities
+   ───────────────────────────────────────────────────────────────────────── */
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* The graph-paper ground the campaign posters are built on. Tint it with
+   `color:` on the element; opacity comes from the alpha you pass. */
+@utility grid-field {
+  background-image: linear-gradient(to right, currentColor 1px, transparent 1px),
+    linear-gradient(to bottom, currentColor 1px, transparent 1px);
+  background-size: 3.25rem 3.25rem;
+}
+
+/* The countdown's ground — the one gradient on the site. Angled rather than
+   vertical so the deep corner sits behind the puzzle block and the light one
+   behind the type, which is how the poster this follows is lit. */
+@utility deep-field {
+  background-image: linear-gradient(
+    140deg,
+    var(--color-indigo) 0%,
+    var(--color-purple) 58%,
+    var(--color-violet) 100%
+  );
+}
+
+/* Headline sitting in the logo's orange → magenta → purple sweep. */
+@utility text-brand-sweep {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-orange) 0%,
+    var(--color-magenta) 45%,
+    var(--color-violet) 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+@utility edge-fade-x {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 6rem,
+    #000 calc(100% - 6rem),
+    transparent
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Reduced motion — honour the OS setting everywhere, including the JS-driven
+   reveals, which read this same query through matchMedia.
+   ───────────────────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Scroll reveals
+
+   Targets are hidden from the server render so nothing flashes in before the
+   observer reaches it. A <noscript> stylesheet in the layout cancels these
+   rules outright when scripting is off, which is the one situation where the
+   observer never runs.
+   ───────────────────────────────────────────────────────────────────────── */
+
+[data-reveal] {
+  opacity: 0;
+  transition-property: opacity, transform, clip-path;
+  transition-duration: var(--reveal-duration, 900ms);
+  transition-delay: var(--reveal-delay, 0ms);
+  transition-timing-function: var(--ease-out-expo);
+  will-change: opacity, transform;
+}
+
+[data-reveal="up"] {
+  transform: translate3d(0, 2.75rem, 0);
+}
+[data-reveal="down"] {
+  transform: translate3d(0, -2.75rem, 0);
+}
+[data-reveal="left"] {
+  transform: translate3d(-3rem, 0, 0);
+}
+[data-reveal="right"] {
+  transform: translate3d(3rem, 0, 0);
+}
+[data-reveal="scale"] {
+  transform: scale(0.9);
+}
+
+[data-reveal][data-shown="true"] {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+/* ── Hero entrance ────────────────────────────────────────────────────────
+   Deliberately NOT part of the reveal system below. Those hide their targets
+   until an observer runs after hydration, which for above-the-fold content
+   means first contentful paint waits on the JS bundle.
+
+   A CSS animation avoids that, but only partly: the animation clock starts at
+   first paint, so anything beginning at opacity 0 still cannot BE the first
+   contentful paint. The headline therefore never fades — it paints at full
+   opacity on the very first frame and only settles into position, so FCP and
+   LCP both land on the real headline. Supporting elements, which are not the
+   LCP candidate, can afford the fade.
+
+   `both` fill matters: with the reduced-motion rule collapsing the duration to
+   near zero, elements land on the final keyframe rather than the first. */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.75rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hero-settle {
+  from {
+    transform: translate3d(0, 0.85rem, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.hero-step {
+  animation: hero-rise 800ms var(--ease-out-expo) both;
+  animation-delay: var(--step-delay, 0ms);
+}
+
+.hero-headline {
+  animation: hero-settle 900ms var(--ease-out-expo) both;
+  animation-delay: var(--step-delay, 0ms);
+}
+
+/* Words rise out of their own line box — the mask is the line, so the letters
+   appear to be pushed up from underneath rather than simply fading. */
+/* The mask is the line box, and the display sizes deliberately run a
+   line-height below 1 (--text-giant is 0.88, --text-mega 0.82). A descender
+   sits below that box, so g, p, y and the rest were being sliced flat. The
+   clip box is padded down to make room and the same amount is taken back off
+   the margin edge — which is what `vertical-align: bottom` aligns on, so the
+   extra room costs nothing in layout. The resting transform below has to
+   clear the taller box as well, or the top of the word peeks out under the
+   line before it rises.
+
+   The pad is sized from the face rather than by eye. Outfit is ascent 1.0em,
+   descent 0.26em, no line gap, so its content area is 1.26em and half-leading
+   puts the descender (1.26 − line-height) / 2 below the box: 0.19em at
+   --text-giant, 0.22em at --text-mega, less at every other step. 0.24em clears
+   the deepest of them. Swapping in the real Nicky Sans means re-checking that
+   one number against its own descent. */
+[data-reveal-word] {
+  --word-mask-pad: 0.24em;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: var(--word-mask-pad);
+  margin-bottom: calc(-1 * var(--word-mask-pad));
+}
+[data-reveal-word] > span {
+  display: inline-block;
+  transform: translate3d(0, calc(105% + var(--word-mask-pad)), 0);
+  transition: transform 1000ms var(--ease-out-expo);
+  transition-delay: var(--word-delay, 0ms);
+}
+[data-shown="true"] [data-reveal-word] > span,
+[data-reveal-word][data-shown="true"] > span {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal],
+  [data-reveal-word] > span {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

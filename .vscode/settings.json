@@ -1,0 +1,6 @@
+{
+  // Cap each TypeScript server's heap. VS Code's default is 3072 MB per
+  // server, and it runs two (semantic + syntax) — too much headroom on a
+  // 16 GB machine where Brave and the Electron host are already resident.
+  "typescript.tsserver.maxTsServerMemory": 1536
+}

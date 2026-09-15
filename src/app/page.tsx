@@ -1,53 +1,44 @@
-import Image from "next/image";
 import Nav from "@/components/Nav";
-import Hero from "@/components/Hero";
-import Timer from "@/components/Timer";
-import About from "@/components/About";
-import WhyAttendTecz from "@/components/WhyAttendTecz";
-import Speakers from "@/components/Speakers";
-import Highlights from "@/components/Highlights";
-import WhoYouWillMeet from "@/components/WhoYouWillMeet";
-import Sponsors from "@/components/Sponsors";
-import VideoSection from "@/components/VideoSection";
-import Faq from "@/components/Faq";
-import Cta from "@/components/Cta";
-import Footer from "@/components/Footer";
+import Hero from "@/components/sections/Hero";
+import CampaignBand from "@/components/sections/CampaignBand";
+import About from "@/components/sections/About";
+import Countdown from "@/components/sections/Countdown";
+import WhyAttend from "@/components/sections/WhyAttend";
+import Experience from "@/components/sections/Experience";
+import WhoYouMeet from "@/components/sections/WhoYouMeet";
+import Speakers from "@/components/sections/Speakers";
+import Partners from "@/components/sections/Partners";
+import VideoSection from "@/components/sections/VideoSection";
+import Faq from "@/components/sections/Faq";
+import Cta from "@/components/sections/Cta";
+import Footer from "@/components/sections/Footer";
 
+/**
+ * One continuous run rather than a stack of panels. The colour changes gear at
+ * each beat — purple, magenta, paper, ink, paper, purple, paper, ink, paper,
+ * ink, paper, orange, ink — and the tilted tickers at the campaign band and the
+ * closing CTA cross their section boundaries so the seams read as folds in one
+ * surface.
+ */
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#fcfcfc] text-[#171717] flex flex-col">
-      
-      <div className="relative overflow-clip w-full">
-        {/* Continuous Orange Ribbon — spans Hero + About on the left */}
-        <div className="absolute top-[20%] -left-32 md:-left-24 lg:-left-16 hidden md:block opacity-80 pointer-events-none z-20 w-[320px] md:w-[400px] lg:w-[350px]">
-          <Image
-            src="/images/orange.png"
-            alt="Decorative orange ribbon"
-            width={4683}
-            height={100}
-            className="w-full h-auto object-contain drop-shadow-lg"
-            priority
-          />
-        </div>
-
-        <Nav />
+    <>
+      <Nav />
+      <main id="main">
         <Hero />
+        <CampaignBand />
         <About />
-      </div>
-
-      <div className="relative z-40">
-        <Timer />
-      </div>
-
-      <WhyAttendTecz />
-      <Highlights />
-      <WhoYouWillMeet />
-      <Speakers />
-      <Sponsors />
-      <VideoSection />
-      <Faq />
-      <Cta />
+        <Countdown />
+        <WhyAttend />
+        <Experience />
+        <WhoYouMeet />
+        <Speakers />
+        <Partners />
+        <VideoSection />
+        <Faq />
+        <Cta />
+      </main>
       <Footer />
-    </main>
+    </>
   );
 }

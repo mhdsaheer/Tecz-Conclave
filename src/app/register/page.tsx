@@ -1,371 +1,412 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { 
-  User, 
-  Mail, 
-  Phone, 
-  GraduationCap, 
-  Building, 
-  Sparkles, 
-  CheckCircle2, 
-  ArrowRight, 
-  ArrowLeft,
-  Calendar,
-  MapPin,
-  Users,
-  Check
-} from "lucide-react";
-
 import TicketPass from "@/components/TicketPass";
+import { Sunburst, Sparkle, Burst } from "@/components/art/Motifs";
+import { event, domains, gains } from "@/lib/site";
+
+/**
+ * Registration.
+ *
+ * ⚠️ This form does not submit anywhere. It never has: the handler waits 1.2s,
+ * invents a booking reference on the client and shows the pass. Nothing is
+ * stored, no confirmation is sent, and a visitor who closes the tab has no
+ * record of having registered. Wiring `submit()` below to a real endpoint —
+ * a server action, a form service, the academy's CRM — is the one piece of
+ * work this page still needs.
+ *
+ * What did change: fields are properly labelled and associated with their
+ * errors, validation reports per field instead of relying on browser bubbles,
+ * and the confirmation moves focus so the outcome is announced rather than
+ * silently swapped in.
+ */
+
+const QUALIFICATIONS = [
+  "Plus Two / Higher Secondary",
+  "Undergraduate (BCA / BSc / BTech / BCom)",
+  "Postgraduate (MCA / MSc / MTech)",
+  "Fresh graduate",
+  "Working professional",
+] as const;
+
+type Fields = {
+  fullName: string;
+  email: string;
+  phone: string;
+  qualification: string;
+  institution: string;
+  domain: string;
+};
+
+const EMPTY: Fields = {
+  fullName: "",
+  email: "",
+  phone: "",
+  qualification: QUALIFICATIONS[1],
+  institution: "",
+  domain: domains[0],
+};
+
+function validate(values: Fields) {
+  const errors: Partial<Record<keyof Fields, string>> = {};
+  if (!values.fullName.trim()) errors.fullName = "Tell us who is coming.";
+  if (!values.email.trim()) errors.email = "We need an email to send your pass.";
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(values.email.trim()))
+    errors.email = "That email address doesn't look complete.";
+  const digits = values.phone.replace(/\D/g, "");
+  if (!digits) errors.phone = "A phone number, in case we need to reach you.";
+  else if (digits.length < 10) errors.phone = "That looks too short to be a phone number.";
+  return errors;
+}
 
 export default function RegisterPage() {
-  const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    phone: "",
-    qualification: "Undergraduate Student",
-    institution: "",
-    domain: "Artificial Intelligence & ML",
-  });
+  const [values, setValues] = useState<Fields>(EMPTY);
+  const [errors, setErrors] = useState<Partial<Record<keyof Fields, string>>>({});
+  const [busy, setBusy] = useState(false);
+  const [ticketId, setTicketId] = useState<string | null>(null);
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [ticketId, setTicketId] = useState("");
-
-  const domainOptions = [
-    { id: "ai", label: "Artificial Intelligence & ML" },
-    { id: "dev", label: "Software Development & Web3" },
-    { id: "cloud", label: "Cloud Computing & DevOps" },
-    { id: "security", label: "Cyber Security & Hacking" },
-    { id: "design", label: "UI/UX & Product Design" },
-  ];
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+  const set = (key: keyof Fields, value: string) => {
+    setValues((prev) => ({ ...prev, [key]: value }));
+    // Clear a field's error the moment it is being corrected, rather than
+    // making the visitor resubmit to find out whether they fixed it.
+    setErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
+    const found = validate(values);
+    setErrors(found);
+    if (Object.keys(found).length) {
+      const firstKey = Object.keys(found)[0];
+      document.getElementById(firstKey)?.focus();
+      return;
+    }
 
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSubmitted(true);
-      setTicketId(`TCZ-${Math.floor(100000 + Math.random() * 900000)}`);
-    }, 1200);
+    setBusy(true);
+    // TODO: replace with a real submission. Until then nothing is persisted.
+    await new Promise((r) => setTimeout(r, 900));
+    setTicketId(`TCZ-${Math.floor(100000 + Math.random() * 900000)}`);
+    setBusy(false);
   };
 
   return (
-    <div className="min-h-screen bg-white text-gray-900 flex flex-col justify-between relative overflow-x-hidden font-sans">
-      
-      {/* Light Background Tech Grid Texture */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:36px_36px] pointer-events-none" />
-
-      {/* Decorative Gradient Orbs */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-purple-100/60 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-pink-100/60 rounded-full blur-[120px] pointer-events-none" />
-
-      {/* Header Bar */}
-      <header className="relative z-20 max-w-7xl w-full mx-auto px-6 py-6 flex items-center justify-between">
-        <Link 
-          href="/" 
-          className="inline-flex items-center gap-2 text-gray-700 hover:text-[#7c3aed] transition-colors text-sm font-semibold px-4 py-2 rounded-full bg-purple-50 border border-purple-100 shadow-xs hover:bg-purple-100"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to Event Overview</span>
-        </Link>
-
-        <div className="flex items-center gap-3">
-          <span className="hidden sm:inline-block px-3.5 py-1 rounded-full bg-purple-50 text-[#7c3aed] text-xs font-extrabold border border-purple-100">
-            October 1, 2026
-          </span>
-          <div className="w-2.5 h-2.5 rounded-full bg-[#ff008a] animate-pulse" />
-          <span className="text-xs text-[#7c3aed] font-extrabold uppercase tracking-wider">Registration Live</span>
+    <div className="min-h-screen bg-paper text-on-paper">
+      {/* Header */}
+      <header className="border-b-2 border-ink/85">
+        <div className="mx-auto flex max-w-[85rem] items-center justify-between gap-4 px-5 py-5 sm:px-8 lg:px-12">
+          <Link
+            href="/"
+            className="group inline-flex items-center gap-2 font-text text-[0.72rem] font-extrabold uppercase tracking-[0.16em] transition-colors hover:text-magenta"
+          >
+            <span aria-hidden className="transition-transform group-hover:-translate-x-1">
+              ←
+            </span>
+            Back to {event.name}
+          </Link>
+          <p className="hidden font-text text-[0.7rem] font-bold uppercase tracking-[0.18em] text-on-paper-dim sm:block">
+            {event.dateLabel} · {event.venue}
+          </p>
         </div>
       </header>
 
-      {/* Main Full Page Split Layout */}
-      <main className="relative z-10 max-w-7xl w-full mx-auto px-6 py-4 md:py-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center flex-1">
-        
-        {/* Left Column: Event Showcase & Value Proposition (5 Cols) */}
-        <div className="lg:col-span-5 flex flex-col justify-center space-y-8">
-          
-          <div>
-            <h1 className="font-cabinet text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight uppercase leading-[1.05] text-gray-900">
-              Claim Your <br />
-              <span className="bg-gradient-to-r from-[#7c3aed] via-[#8b5cf6] to-[#ff008a] bg-clip-text text-transparent">
-                TecZ Pass
-              </span>
-            </h1>
+      <main id="main" className="mx-auto grid max-w-[85rem] grid-cols-1 gap-12 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-12 lg:py-20">
+        {/* Left: what you're signing up for */}
+        <section aria-labelledby="register-heading" className="lg:col-span-5">
+          <p className="flex items-center gap-3 font-text text-xs font-bold uppercase tracking-[0.24em] text-on-paper-dim">
+            <Sparkle aria-hidden className="w-3 text-magenta" />
+            Registration
+          </p>
 
-            <p className="text-gray-600 text-base sm:text-lg leading-relaxed mt-4 font-normal">
-              Step into the future of tech. Discover high-demand career roadmaps, network with top mentors, and experience hands-on innovation.
-            </p>
-          </div>
+          <h1
+            id="register-heading"
+            className="mt-6 max-w-[10ch] font-display font-medium text-giant"
+          >
+            Claim your pass.
+          </h1>
 
-          {/* Quick Info Grid */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="p-4 rounded-2xl bg-purple-50/60 border border-purple-100">
-              <Calendar className="w-5 h-5 text-[#7c3aed] mb-2" />
-              <h3 className="text-xs uppercase text-gray-500 font-bold tracking-wider">Date</h3>
-              <p className="text-sm font-semibold text-gray-900 mt-0.5">October 1, 2026</p>
+          <p className="mt-6 max-w-md font-text text-lead text-on-paper-dim">
+            Free entry. One form, and your pass appears on the next screen —
+            keep it on your phone for the door.
+          </p>
+
+          <dl className="mt-10 grid grid-cols-2 gap-3">
+            <div className="bg-purple p-5 text-white">
+              <dt className="font-text text-[0.64rem] font-bold uppercase tracking-[0.2em] opacity-70">
+                Date
+              </dt>
+              <dd className="mt-2 font-display text-xl font-medium">{event.dateLabel}</dd>
             </div>
-
-            <div className="p-4 rounded-2xl bg-purple-50/60 border border-purple-100">
-              <MapPin className="w-5 h-5 text-[#ff008a] mb-2" />
-              <h3 className="text-xs uppercase text-gray-500 font-bold tracking-wider">Venue</h3>
-              <p className="text-sm font-semibold text-gray-900 mt-0.5">Technodot Academy</p>
+            <div className="bg-ink p-5 text-white">
+              <dt className="font-text text-[0.64rem] font-bold uppercase tracking-[0.2em] opacity-70">
+                Venue
+              </dt>
+              <dd className="mt-2 font-display text-xl font-medium">{event.venue}</dd>
             </div>
-          </div>
+          </dl>
 
-          {/* Event Perks Bullet List */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-3 text-sm text-gray-700">
-              <div className="w-5 h-5 rounded-full bg-purple-100 text-[#7c3aed] flex items-center justify-center shrink-0">
-                <Check className="w-3.5 h-3.5" />
-              </div>
-              <span>Official <strong>Certificate of Participation</strong></span>
-            </div>
+          <ul className="mt-8 space-y-3">
+            {gains.map((gain) => (
+              <li key={gain} className="flex items-start gap-3 font-text text-[0.95rem]">
+                <Sparkle aria-hidden className="mt-1.5 w-3 shrink-0 text-magenta" />
+                {gain}
+              </li>
+            ))}
+          </ul>
+        </section>
 
-            <div className="flex items-center gap-3 text-sm text-gray-700">
-              <div className="w-5 h-5 rounded-full bg-purple-100 text-[#7c3aed] flex items-center justify-center shrink-0">
-                <Check className="w-3.5 h-3.5" />
-              </div>
-              <span>1-on-1 <strong>Mentorship with Industry Veterans</strong></span>
-            </div>
+        {/* Right: the form, or the pass */}
+        <section
+          aria-labelledby="form-heading"
+          className="relative lg:col-span-7"
+        >
+          <Sunburst
+            aria-hidden
+            className="pointer-events-none absolute -right-20 -top-16 -z-10 w-64 text-lime/40 animate-spin-slower"
+          />
 
-            <div className="flex items-center gap-3 text-sm text-gray-700">
-              <div className="w-5 h-5 rounded-full bg-purple-100 text-[#7c3aed] flex items-center justify-center shrink-0">
-                <Check className="w-3.5 h-3.5" />
-              </div>
-              <span>Access to <strong>100+ Registered Peer Network</strong></span>
-            </div>
-          </div>
-
-          {/* Social Proof Avatars */}
-          <div className="pt-2 flex items-center gap-4">
-            <div className="flex -space-x-3 overflow-hidden">
-              <div className="inline-block h-9 w-9 rounded-full ring-2 ring-white bg-gradient-to-r from-purple-500 to-indigo-500 text-xs font-bold text-white flex items-center justify-center">A</div>
-              <div className="inline-block h-9 w-9 rounded-full ring-2 ring-white bg-gradient-to-r from-pink-500 to-rose-500 text-xs font-bold text-white flex items-center justify-center">S</div>
-              <div className="inline-block h-9 w-9 rounded-full ring-2 ring-white bg-gradient-to-r from-blue-500 to-cyan-500 text-xs font-bold text-white flex items-center justify-center">M</div>
-              <div className="inline-block h-9 w-9 rounded-full ring-2 ring-white bg-purple-900 text-[10px] font-bold text-white flex items-center justify-center">+99</div>
-            </div>
-            <span className="text-xs text-gray-600 font-medium">Join 100+ students already registered</span>
-          </div>
-
-        </div>
-
-        {/* Right Column: Full Page Registration Form Card / Ticket Pass (7 Cols) */}
-        <div className="lg:col-span-7">
-          <div className="bg-white text-gray-900 rounded-3xl p-6 sm:p-10 shadow-[0_20px_60px_-15px_rgba(124,58,237,0.15)] border border-purple-100 relative overflow-hidden">
-            
-            {/* Header Form Title */}
-            <div className="border-b border-gray-100 pb-6 mb-6 flex items-center justify-between">
-              <div>
-                <h2 className="font-cabinet text-2xl sm:text-3xl font-extrabold text-gray-900 uppercase leading-tight">
-                  {isSubmitted ? "Your Event Ticket" : "Registration Details"}
+          {ticketId ? (
+            <div className="border-2 border-ink bg-paper-pure p-7 sm:p-10">
+              <div
+                tabIndex={-1}
+                ref={(el) => el?.focus()}
+                className="outline-none"
+              >
+                <p className="flex items-center gap-3 font-text text-xs font-bold uppercase tracking-[0.22em] text-magenta">
+                  <Burst aria-hidden className="w-4" />
+                  You&apos;re in
+                </p>
+                <h2 id="form-heading" className="mt-4 font-display font-medium text-huge">
+                  See you on the 1st.
                 </h2>
+                <p className="mt-4 max-w-md font-text text-lead text-on-paper-dim">
+                  Save this pass — a screenshot is enough. Bring it to the door
+                  at {event.venue}.
+                </p>
               </div>
-              <div className="hidden sm:flex w-12 h-12 rounded-2xl bg-purple-50 text-[#7c3aed] items-center justify-center">
-                <Users className="w-6 h-6" />
-              </div>
-            </div>
 
-            {isSubmitted ? (
-              /* Success Pixel Perfect Ticket Pass Screen */
-              <div className="flex flex-col items-center text-center py-2 space-y-4">
-                <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shadow-inner">
-                  <CheckCircle2 className="w-10 h-10" />
-                </div>
-
-                <div>
-                  <h3 className="font-cabinet text-3xl font-bold text-gray-900">
-                    Registration Confirmed!
-                  </h3>
-                  <p className="text-gray-600 text-sm sm:text-base mt-1">
-                    Your seat for TecZ 2026 is confirmed. Download or share your pass below.
-                  </p>
-                </div>
-
-                {/* Pixel-Perfect Pixel Stub Ticket Component */}
+              <div className="mt-10 flex flex-col items-start gap-8 sm:flex-row">
                 <TicketPass
                   ticketId={ticketId}
-                  fullName={formData.fullName}
-                  email={formData.email}
-                  domain={formData.domain}
-                  qualification={formData.qualification}
+                  fullName={values.fullName}
+                  email={values.email}
+                  domain={values.domain}
+                  qualification={values.qualification}
                 />
 
-                <div className="w-full pt-2">
+                <div className="w-full sm:w-auto">
                   <Link
                     href="/"
-                    className="w-full py-3.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-sm transition-all text-center block"
+                    className="inline-flex w-full items-center justify-center border-2 border-ink px-7 py-4 font-text text-[0.72rem] font-extrabold uppercase tracking-[0.14em] transition-colors hover:bg-ink hover:text-white sm:w-auto"
                   >
-                    Return to Homepage
+                    Back to the event
                   </Link>
                 </div>
               </div>
-            ) : (
-              /* Full Page Registration Form */
-              <form onSubmit={handleSubmit} className="space-y-5">
-                
-                {/* Full Name */}
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                    Full Name <span className="text-pink-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                    <input
-                      type="text"
-                      name="fullName"
-                      required
-                      value={formData.fullName}
-                      onChange={handleChange}
-                      placeholder="e.g. Rahul Sharma"
-                      className="w-full pl-11 pr-4 py-3.5 bg-gray-50/80 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:border-[#7c3aed] focus:bg-white transition-all font-medium"
-                    />
-                  </div>
+            </div>
+          ) : (
+            <form
+              onSubmit={submit}
+              noValidate
+              className="border-2 border-ink bg-paper-pure p-7 sm:p-10"
+            >
+              <h2 id="form-heading" className="font-display text-2xl font-medium sm:text-3xl">
+                Your details
+              </h2>
+
+              <div className="mt-8 space-y-6">
+                <Field
+                  id="fullName"
+                  label="Full name"
+                  required
+                  value={values.fullName}
+                  error={errors.fullName}
+                  onChange={(v) => set("fullName", v)}
+                  placeholder="e.g. Ananya Nair"
+                  autoComplete="name"
+                />
+
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                  <Field
+                    id="email"
+                    label="Email"
+                    type="email"
+                    required
+                    value={values.email}
+                    error={errors.email}
+                    onChange={(v) => set("email", v)}
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                  />
+                  <Field
+                    id="phone"
+                    label="Phone"
+                    type="tel"
+                    required
+                    value={values.phone}
+                    error={errors.phone}
+                    onChange={(v) => set("phone", v)}
+                    placeholder="+91 98765 43210"
+                    autoComplete="tel"
+                  />
                 </div>
 
-                {/* Email & Phone */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                      Email Address <span className="text-pink-500">*</span>
+                    <label
+                      htmlFor="qualification"
+                      className="block font-text text-[0.68rem] font-bold uppercase tracking-[0.16em] text-on-paper-dim"
+                    >
+                      Qualification
                     </label>
-                    <div className="relative">
-                      <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                      <input
-                        type="email"
-                        name="email"
-                        required
-                        value={formData.email}
-                        onChange={handleChange}
-                        placeholder="rahul@example.com"
-                        className="w-full pl-11 pr-4 py-3.5 bg-gray-50/80 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:border-[#7c3aed] focus:bg-white transition-all font-medium"
-                      />
-                    </div>
+                    <select
+                      id="qualification"
+                      value={values.qualification}
+                      onChange={(e) => set("qualification", e.target.value)}
+                      className="mt-2 w-full border-2 border-ink/20 bg-paper px-4 py-3.5 font-text text-[0.95rem] transition-colors focus:border-ink"
+                    >
+                      {QUALIFICATIONS.map((q) => (
+                        <option key={q} value={q}>
+                          {q}
+                        </option>
+                      ))}
+                    </select>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                      Phone Number <span className="text-pink-500">*</span>
-                    </label>
-                    <div className="relative">
-                      <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                      <input
-                        type="tel"
-                        name="phone"
-                        required
-                        value={formData.phone}
-                        onChange={handleChange}
-                        placeholder="+91 98765 43210"
-                        className="w-full pl-11 pr-4 py-3.5 bg-gray-50/80 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:border-[#7c3aed] focus:bg-white transition-all font-medium"
-                      />
-                    </div>
-                  </div>
+                  <Field
+                    id="institution"
+                    label="College or company"
+                    value={values.institution}
+                    onChange={(v) => set("institution", v)}
+                    placeholder="Optional"
+                    autoComplete="organization"
+                  />
                 </div>
 
-                {/* Qualification & Institution */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                      Qualification <span className="text-pink-500">*</span>
-                    </label>
-                    <div className="relative">
-                      <GraduationCap className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                      <select
-                        name="qualification"
-                        value={formData.qualification}
-                        onChange={handleChange}
-                        className="w-full pl-11 pr-4 py-3.5 bg-gray-50/80 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:border-[#7c3aed] focus:bg-white transition-all appearance-none cursor-pointer font-medium"
-                      >
-                        <option value="Plus Two / Higher Secondary">Plus Two / Higher Secondary</option>
-                        <option value="Undergraduate Student">Undergraduate (BCA/BSc/BTech/BCom)</option>
-                        <option value="Postgraduate Student">Postgraduate (MCA/MSc/MTech)</option>
-                        <option value="Fresh Graduate">Fresh Graduate</option>
-                        <option value="Working Professional">Working Professional</option>
-                      </select>
-                    </div>
+                <fieldset>
+                  <legend className="font-text text-[0.68rem] font-bold uppercase tracking-[0.16em] text-on-paper-dim">
+                    Which domain interests you most?
+                  </legend>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {domains.map((domain) => {
+                      const active = values.domain === domain;
+                      return (
+                        <label
+                          key={domain}
+                          className={`cursor-pointer border-2 px-4 py-2.5 font-text text-[0.78rem] font-bold transition-colors ${
+                            active
+                              ? "border-ink bg-ink text-white"
+                              : "border-ink/20 hover:border-ink"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="domain"
+                            value={domain}
+                            checked={active}
+                            onChange={() => set("domain", domain)}
+                            className="sr-only"
+                          />
+                          {domain}
+                        </label>
+                      );
+                    })}
                   </div>
+                </fieldset>
+              </div>
 
-                  <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                      College / Company Name
-                    </label>
-                    <div className="relative">
-                      <Building className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                      <input
-                        type="text"
-                        name="institution"
-                        value={formData.institution}
-                        onChange={handleChange}
-                        placeholder="Enter college or company"
-                        className="w-full pl-11 pr-4 py-3.5 bg-gray-50/80 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:border-[#7c3aed] focus:bg-white transition-all font-medium"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Interactive Domain Selection Chips */}
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                    Select Your Preferred Domain
-                  </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {domainOptions.map((option) => (
-                      <button
-                        key={option.id}
-                        type="button"
-                        onClick={() => setFormData((prev) => ({ ...prev, domain: option.label }))}
-                        className={`p-3 rounded-xl border text-left text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
-                          formData.domain === option.label
-                            ? "bg-purple-50 border-[#7c3aed] text-[#7c3aed] shadow-xs"
-                            : "bg-gray-50/80 border-gray-200 text-gray-700 hover:bg-purple-50/50"
-                        }`}
-                      >
-                        <span className="truncate">{option.label}</span>
-                        {formData.domain === option.label && (
-                          <div className="w-4 h-4 rounded-full bg-[#7c3aed] text-white flex items-center justify-center shrink-0">
-                            <Check className="w-3 h-3" />
-                          </div>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Submit Button */}
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full py-4 rounded-xl bg-gradient-to-r from-[#8b5cf6] via-[#7c3aed] to-[#ff008a] hover:from-[#7c3aed] hover:to-[#d90077] text-white font-extrabold text-base shadow-[0_10px_30px_-5px_rgba(124,58,237,0.4)] transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 cursor-pointer mt-4"
+              <button
+                type="submit"
+                disabled={busy}
+                className="group relative mt-9 inline-flex w-full items-center justify-center gap-3 overflow-hidden bg-magenta px-8 py-5 font-text text-sm font-extrabold uppercase tracking-[0.16em] text-white transition-transform duration-300 hover:-translate-y-0.5 disabled:opacity-70 sm:w-auto"
+              >
+                <span className="relative z-10">
+                  {busy ? "Reserving…" : "Complete registration"}
+                </span>
+                <span
+                  aria-hidden
+                  className="relative z-10 transition-transform group-hover:translate-x-1"
                 >
-                  {isSubmitting ? (
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  ) : (
-                    <>
-                      <span>Complete Registration</span>
-                      <ArrowRight className="w-5 h-5" />
-                    </>
-                  )}
-                </button>
-              </form>
-            )}
-          </div>
-        </div>
+                  →
+                </span>
+                <span
+                  aria-hidden
+                  className="absolute inset-0 origin-left scale-x-0 bg-ink transition-transform duration-400 ease-[var(--ease-out-expo)] group-hover:scale-x-100"
+                />
+              </button>
 
+              <p className="mt-4 font-text text-xs text-on-paper-dim">
+                Free to attend. We&apos;ll only use your details to get you into
+                the event.
+              </p>
+            </form>
+          )}
+        </section>
       </main>
 
-      {/* Footer minimal */}
-      <footer className="relative z-20 text-center py-6 text-xs text-gray-500">
-        © 2026 TecZ. Techno Dot Academy of R&D&I. All rights reserved.
+      <footer className="border-t-2 border-ink/85">
+        <p className="mx-auto max-w-[85rem] px-5 py-6 font-text text-xs text-on-paper-dim sm:px-8 lg:px-12">
+          © {event.startsAt.slice(0, 4)} {event.host}. {event.full}.
+        </p>
       </footer>
+    </div>
+  );
+}
+
+/**
+ * One labelled input, with its error wired through aria-describedby so the
+ * message is announced when focus lands rather than only being visible.
+ */
+function Field({
+  id,
+  label,
+  value,
+  onChange,
+  error,
+  type = "text",
+  required = false,
+  placeholder,
+  autoComplete,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  error?: string;
+  type?: string;
+  required?: boolean;
+  placeholder?: string;
+  autoComplete?: string;
+}) {
+  return (
+    <div>
+      <label
+        htmlFor={id}
+        className="block font-text text-[0.68rem] font-bold uppercase tracking-[0.16em] text-on-paper-dim"
+      >
+        {label}
+        {required ? <span className="text-magenta"> *</span> : null}
+      </label>
+      <input
+        id={id}
+        name={id}
+        type={type}
+        value={value}
+        required={required}
+        placeholder={placeholder}
+        autoComplete={autoComplete}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
+        onChange={(e) => onChange(e.target.value)}
+        className={`mt-2 w-full border-2 bg-paper px-4 py-3.5 font-text text-[0.95rem] transition-colors focus:border-ink ${
+          error ? "border-red" : "border-ink/20"
+        }`}
+      />
+      {error ? (
+        <p id={`${id}-error`} className="mt-2 font-text text-xs font-bold text-red">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }
