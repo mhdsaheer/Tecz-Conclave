@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -10,8 +10,8 @@ import { Sunburst, Sparkle, SparkleOutline } from "@/components/art/Motifs";
  *
  * Built around the campaign's own headline rather than a stock conference
  * photograph. Type carries the scale here and the artwork carries the
- * character â€” a deliberate choice, because the two supplied illustrations are
- * 614 Ã— 406 and 477 Ã— 523, too small to hold a full-bleed treatment without
+ * character — a deliberate choice, because the two supplied illustrations are
+ * 614 × 406 and 477 × 523, too small to hold a full-bleed treatment without
  * going soft. Set large and layered instead, they stay crisp and the oversized
  * lettering does the shouting.
  *
@@ -61,14 +61,14 @@ export default function Hero() {
       className="relative isolate flex min-h-[calc(100svh+5rem)] flex-col justify-between overflow-hidden bg-purple pb-20 pt-28 text-white sm:pb-24 sm:pt-32"
       style={{ ["--px" as string]: 0, ["--py" as string]: 0 }}
     >
-      {/* â”€â”€ Plane 1: ground â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Plane 1: ground ─────────────────────────────────────────────── */}
       <div aria-hidden className="absolute inset-0 -z-30 text-white/[0.13] grid-field" />
       <div
         aria-hidden
         className="absolute inset-0 -z-30 bg-[radial-gradient(120%_85%_at_50%_0%,transparent_35%,rgba(10,5,16,0.55)_100%)]"
       />
 
-      {/* â”€â”€ Plane 2: sunbursts â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Plane 2: sunbursts ──────────────────────────────────────────── */}
       <Sunburst
         className="pointer-events-none absolute -right-[18%] -top-[14%] -z-20 w-[min(78vw,44rem)] text-magenta/70 animate-spin-slow sm:-right-[10%]"
         style={{
@@ -76,7 +76,7 @@ export default function Hero() {
         }}
       />
 
-      {/* â”€â”€ Plane 3â€“5: the composition â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      {/* ── Plane 3–5: the composition ──────────────────────────────────
           Asymmetric on purpose: type owns the left seven columns, artwork the
           right five, and the two overlap in the middle rather than sitting in
           tidy adjacent boxes. The lettering runs behind the figure, which is
@@ -121,7 +121,7 @@ export default function Hero() {
                 aria-hidden
                 className="relative z-10 transition-all duration-300 group-hover:translate-x-1 group-hover:text-white"
               >
-                â†’
+                →
               </span>
               <span
                 aria-hidden
@@ -130,7 +130,7 @@ export default function Hero() {
             </Link>
 
             <p className="max-w-xs font-text text-[0.95rem] leading-relaxed text-white/75">
-              Free to attend. Open to Plus Two, degree and engineering students â€”
+              Free to attend. Open to Plus Two, degree and engineering students —
               no tech background needed.
             </p>
           </div>
